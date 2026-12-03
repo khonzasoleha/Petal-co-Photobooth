@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal Co. - Send Your Shot</title>
+    <link rel="stylesheet" href="sendemail.css"> 
+</head>
+<body>
+
+<header class="navbar">
+    <div class="brand">PHOTOBOOTH</div>
+    <nav class="main-nav">
+        <a href="index.html">HOME</a>
+        <a href="template.html">TEMPLATE</a>
+        <a href="camera.html">CAPTURE</a>
+        <a href="editor.html">EDITOR</a>
+        <a href="gallery.html" class="active">GALLERY</a>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="left">
+        <h1 class="judul">SEND<br>YOUR SHOT</h1>
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="name" placeholder="ENTER NAME">
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="ENTER YOUR EMAIL">
+        </div>
+        <button class="btn-primary" id="btnSend">SEND EMAIL</button>
+    </div>
+
+    <div class="right">
+        <div id="collage-layer" class="collage-layer"></div>
+        <p class="label-preview">PREVIEW</p>
+        <button class="btn-gallery" id="btnViewGallery">View Your Gallery</button>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const collageLayer = document.getElementById("collage-layer");
+        const finalFrame = localStorage.getItem("finalFrame");
+
+        // Bersihkan container preview sebelum memuat gambar baru
+        collageLayer.innerHTML = "";
+
+        if (finalFrame) {
+            const img = document.createElement("img");
+            img.src = finalFrame;
+            img.alt = "Final Photobooth Result";
+            
+            img.style.width = "100%";
+            img.style.height = "auto";
+            img.style.objectFit = "contain";
+            img.style.display = "block";
+
+            collageLayer.appendChild(img);
+        } else {
+            collageLayer.innerHTML = `<p style="color: #1a1a1a; font-weight: 700; font-size: 14px;">Foto tidak ditemukan.</p>`;
+        }
+
+        // 🔥 FIX AMAN: Menggunakan async/await agar tidak tabrakan dengan perpindahan halaman
+        document.getElementById("btnViewGallery").addEventListener("click", async function() {
+            this.innerText = "SAVING...";
+            this.disabled = true;
+
+            if (finalFrame) {
+                try {
+                    let historyGallery = JSON.parse(localStorage.getItem("photoboothHistory")) || [];
+                    
+                    if (!historyGallery.includes(finalFrame)) {
+                        historyGallery.unshift(finalFrame);
+                        localStorage.setItem("photoboothHistory", JSON.stringify(historyGallery));
+                    }
+                    
+                    // Berikan jeda waktu 150ms agar browser selesai menulis ke LocalStorage
+                    await new Promise(resolve => setTimeout(resolve, 150));
+
+                    // Hapus session temporary setelah data dipastikan masuk ke database utama
+                    localStorage.removeItem("photoPreview");
+                    localStorage.removeItem("finalFrame");
+                    localStorage.removeItem("finalGif");
+                    localStorage.removeItem("lastOnlinePhoto");
+
+                } catch (error) {
+                    console.error("Gagal mengamankan foto ke galeri:", error);
+                }
+            }
+            
+            // Pindah halaman dengan aman setelah penulisan data selesai
+            window.location.href = "gallery.html";
+        });
+    });
+
+    // PROSES PENGIRIMAN EMAIL
+    document.getElementById("btnSend").addEventListener("click", async function() {
+        const email = document.getElementById("email").value.trim();
+        const name = document.getElementById("name").value.trim();
+        const finalFrame = localStorage.getItem("finalFrame");
+        const finalGif = localStorage.getItem("finalGif");
+
+        if (!email) { alert("Isi email dulu ya!"); return; }
+        if (!finalFrame) { alert("Gambar tidak ditemukan!"); return; }
+
+        this.innerText = "SENDING...";
+        this.disabled = true;
+
+        try {
+            // Ambil foto raw dari localStorage (hasil jepretan sebelum diberi frame)
+            const rawPhotos = JSON.parse(localStorage.getItem("photoPreview")) || [];
+
+            const dataKirim = {
+                to: email,
+                name: name,
+                image: finalFrame,
+                rawPhotos: rawPhotos,
+                gif: finalGif
+            };
+
+            const response = await fetch('http://localhost:3000/kirim-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataKirim)
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                alert("Berhasil terkirim ke " + email + "!");
+                
+                // Simpan ke galeri permanen saat sukses kirim email
+                let historyGallery = JSON.parse(localStorage.getItem("photoboothHistory")) || [];
+                if (!historyGallery.includes(finalFrame)) {
+                    historyGallery.unshift(finalFrame);
+                    localStorage.setItem("photoboothHistory", JSON.stringify(historyGallery));
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 150));
+
+                localStorage.removeItem("photoPreview");
+                localStorage.removeItem("finalFrame");
+                localStorage.removeItem("finalGif");
+                localStorage.removeItem("lastOnlinePhoto");
+                
+                window.location.href = "gallery.html";
+            } else {
+                alert("Gagal mengirim: " + result.error);
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Pastikan server Node.js kamu sedang berjalan!");
+        } finally {
+            this.innerText = "SEND EMAIL";
+            this.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

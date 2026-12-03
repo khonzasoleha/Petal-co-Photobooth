@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal Co. - Gallery</title>
+    <link rel="stylesheet" href="main.css">
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #ee7f8e 0%, #edd3c4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto !important;
+        }
+
+        /* Navigasi Aktif */
+        .main-nav a.active {
+            border-bottom: 2px solid #1a1a1a;
+            font-weight: 900;
+        }
+
+        /* Container Utama */
+        .gallery-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 50px 80px 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* TOMBOL BACK PAKAI IKON DI ATAS */
+        .back-circle-btn {
+            background: #1a1a1a;
+            color: #ffffff;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .back-circle-btn:hover {
+            background: #ee7f8e;
+            transform: translateX(-3px);
+        }
+
+        .back-circle-btn i {
+            font-size: 24px !important;
+        }
+
+        .gallery-header h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 0.85;
+            color: #1a1a1a;
+            letter-spacing: -2px;
+        }
+
+        .gallery-header p {
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            margin-bottom: 50px;
+        }
+
+        /* FLEXBOX LAYOUT COMPACT */
+        .gallery-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        /* Frame Kertas Putih Foto */
+        .gallery-item {
+            position: relative;
+            background: #ffffff; 
+            padding: 10px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-block;
+            height: 380px; 
+            width: auto; 
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .gallery-item img {
+            height: 100% !important; 
+            width: auto !important;  
+            display: block;
+            object-fit: contain !important; 
+            border-radius: 8px;
+        }
+
+        /* TOMBOL SAMPAH (HAPUS) */
+        .delete-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 75, 100, 0.9);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            opacity: 0; 
+            transform: scale(0.8);
+            transition: all 0.2s ease-in-out;
+            z-index: 10;
+        }
+
+        /* 🔥 TOMBOL DOWNLOAD FOTO */
+        .download-btn {
+            position: absolute;
+            top: 16px;
+            right: 54px; /* Bersebelahan dengan tombol hapus */
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            opacity: 0; 
+            transform: scale(0.8);
+            transition: all 0.2s ease-in-out;
+            z-index: 10;
+            text-decoration: none;
+        }
+
+        .delete-btn i, .download-btn i {
+            font-size: 18px !important;
+        }
+
+        /* Munculkan kedua tombol saat hover card foto */
+        .gallery-item:hover .delete-btn,
+        .gallery-item:hover .download-btn {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .delete-btn:hover {
+            background: #ff1f46;
+            transform: scale(1.1) !important;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+            transform: scale(1.1) !important;
+        }
+
+        .empty-gallery {
+            width: 100%;
+            text-align: center;
+            padding: 120px 0;
+            color: #1a1a1a;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="brand" style="font-weight: 900;">PHOTOBOOTH</div>
+    <nav class="main-nav">
+        <a href="index.html">HOME</a>
+        <a href="template.html">TEMPLATE</a>
+        <a href="camera.html">CAPTURE</a>
+        <a href="editor.html">EDITOR</a>
+        <a href="gallery.html" class="active">GALLERY</a>
+    </nav>
+</header>
+
+<div class="gallery-wrapper">
+    <a href="index.html" class="back-circle-btn" title="Kembali ke Kamera" style="margin-bottom: 25px;">
+        <i class="material-icons">arrow_back</i>
+    </a>
+
+    <header class="gallery-header">
+        <h1>GALLERY</h1>
+        <p>All the moments you have captured are here.</p>
+    </header>
+
+    <main class="gallery-grid" id="gallery-container">
+        </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const galleryContainer = document.getElementById("gallery-container");
+    
+    // Ambil database lokal riwayat foto utama
+    let savedPhotos = JSON.parse(localStorage.getItem("photoboothHistory")) || [];
+
+    function renderGallery() {
+        galleryContainer.innerHTML = "";
+
+        if (savedPhotos.length === 0) {
+            galleryContainer.innerHTML = `
+                <div class="empty-gallery">
+                    <i class="material-icons" style="font-size: 56px; display:block; margin-bottom:15px;">image_not_supported</i>
+                    BELUM ADA FOTO YANG TERSIMPAN DI GALERI KAMU. YUK, CAPTURE DULU!
+                </div>`;
+            return;
+        }
+
+        // Render data foto
+        savedPhotos.forEach((photoData, originalIndex) => {
+            const item = document.createElement("div");
+            item.className = "gallery-item";
+            
+            // Generate nama file download unik berdasarkan timestamp
+            const fileName = `petalco-moment-${Date.now()}-${originalIndex}.jpg`;
+
+            item.innerHTML = `
+                <a href="${photoData}" download="${fileName}" class="download-btn" title="Download Foto">
+                    <i class="material-icons">download</i>
+                </a>
+                <button class="delete-btn" data-index="${originalIndex}" title="Hapus Foto">
+                    <i class="material-icons">delete</i>
+                </button>
+                <img src="${photoData}" alt="Captured Moment" loading="lazy">
+            `;
+            galleryContainer.appendChild(item);
+        });
+
+        // Logika fungsi tombol hapus
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.onclick = function(e) {
+                e.stopPropagation(); 
+                const indexToRemove = parseInt(this.getAttribute("data-index"));
+                
+                if (confirm("Hapus foto kenangan ini dari galeri?")) {
+                    savedPhotos.splice(indexToRemove, 1);
+                    localStorage.setItem("photoboothHistory", JSON.stringify(savedPhotos));
+                    renderGallery(); 
+                }
+            };
+        });
+    }
+
+    // Jalankan render awal saat halaman dimuat
+    renderGallery();
+});
+</script>
+
+</body>
+</html>

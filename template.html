@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal Co.</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="stylesheet" href="main.css">
+    <style>
+        /* CSS Khusus Layout Pemilihan Bingkai Langsung Visual */
+        .template-selection-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .visual-frame-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px; /* Sedikit dirapatkan dari 60px agar 3 item muat aman di layar */
+            margin: 20px 0;
+            flex-wrap: wrap; /* Proteksi jika layar kecil agar otomatis turun rapi */
+        }
+
+        /* Mode interaktif saat gambar bingkai diklik */
+        .frame-item {
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            border: 4px solid transparent;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        .frame-item:hover {
+            transform: scale(1.03);
+        }
+
+        /* Penanda kalau bingkai tersebut sedang dipilih */
+        .frame-item.selected {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Tag gambar asli penyesuaian dimensi */
+        .img-frame-view {
+            display: block;
+            object-fit: contain;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .img-3foto {
+            height: 380px; /* Ukuran tinggi proporsional strip */
+            width: auto;
+        }
+
+        .img-4foto {
+            height: 380px; /* Disamakan tingginya agar sejajar rapi */
+            width: auto;
+        }
+
+        .img-6foto {
+            height: 380px; /* Disamakan tingginya agar sejajar rapi dengan yang lain */
+            width: auto;
+        }
+
+        /* Tombol aksi utama di bawah */
+        .action-area {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-next-session {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-next-session:hover {
+            background: #65444e;
+            transform: translateY(-2px);
+        }
+
+        .btn-next-session:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .selection-hint {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="brand" style="font-weight: 900;">PHOTOBOOTH</div>
+    <nav class="main-nav">
+        <a href="index.html">HOME</a>
+        <a href="template.html" class="active">TEMPLATE</a>
+        <a href="camera.html">CAPTURE</a>
+        <a href="editor.html">EDITOR</a>
+        <a href="gallery.html">GALLERY</a>
+    </nav>
+</header>
+
+<div class="layout-wrapper">
+    <aside class="sidebar">
+        <nav class="side-nav">
+            <div class="nav-item"><span class="material-symbols-outlined">photo_camera</span> Session</div>
+            <div class="nav-item"><span class="material-symbols-outlined">edit_note</span> Edit</div>
+            <div class="nav-item active"><span class="material-symbols-outlined">grid_view</span> Layout</div>
+            <div class="nav-item"><span class="material-symbols-outlined">share</span> Share</div>
+            <div class="nav-item"><span class="material-symbols-outlined">check_circle</span> Finish</div>
+        </nav>
+        <button class="btn-abort" onclick="window.location.href='index.html'">ABORT SESSION</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="content-header-text">
+            <h1>CHOOSE TEMPLATE</h1>
+            <p>Klik langsung pada gambar frame yang ingin kamu gunakan untuk sesi foto ini.</p>
+        </div>
+
+        <div class="template-selection-container">
+            
+            <div class="visual-frame-wrapper">
+                
+                <div class="frame-item" id="item-3foto" onclick="selectFrame('3foto', 3)">
+                    <img src="assets/3foto_a.png" alt="3-Photo Strip" class="img-frame-view img-3foto">
+                </div>
+
+                <div class="frame-item" id="item-4foto" onclick="selectFrame('4foto', 4)">
+                    <img src="assets/4foto_a.png" alt="4-Photo Grid" class="img-frame-view img-4foto">
+                </div>
+
+                <div class="frame-item" id="item-6foto" onclick="selectFrame('6foto', 6)">
+                    <img src="assets/4foto_d.png" alt="6-Photo Grid" class="img-frame-view img-6foto">
+                </div>
+
+            </div>
+
+            <div class="action-area">
+                <div class="selection-hint" id="hint-text">Silakan pilih salah satu frame di atas</div>
+                <button class="btn-next-session" id="next-btn" disabled onclick="goToCamera()">NEXT TO CAPTURE</button>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+let chosenTemplate = null;
+let chosenMaxPhotos = 0;
+
+function selectFrame(namaTemplate, jumlahFoto) {
+    chosenTemplate = namaTemplate;
+    chosenMaxPhotos = jumlahFoto;
+
+    // Hapus class 'selected' dari ketiga item agar reset
+    document.getElementById('item-3foto').classList.remove('selected');
+    document.getElementById('item-4foto').classList.remove('selected');
+    document.getElementById('item-6foto').classList.remove('selected');
+
+    // Tambahkan class 'selected' ke item yang baru saja diklik
+    document.getElementById(`item-${namaTemplate}`).classList.add('selected');
+
+    // Terjemahkan nama sistem ke nama teks display petunjuk
+    let namaDisplay = "6-Photo Grid";
+    if (namaTemplate === '3foto') {
+        namaDisplay = "3-Photo Strip";
+    } else if (namaTemplate === '4foto') {
+        namaDisplay = "4-Photo Grid";
+    }
+
+    // Aktifkan tombol Next dan perbarui petunjuk teks
+    document.getElementById('next-btn').disabled = false;
+    document.getElementById('hint-text').innerText = `Terpilih: ${jumlahFoto} Gambar (${namaDisplay})`;
+}
+
+function goToCamera() {
+    if (chosenTemplate && chosenMaxPhotos > 0) {
+        // Simpan data pilihan ke localStorage agar dibaca otomatis oleh camera.html & camera.js
+        localStorage.setItem('selectedTemplate', chosenTemplate);
+        localStorage.setItem('maxPhotos', chosenMaxPhotos);
+        window.location.href = "camera.html";
+    }
+}
+</script>
+
+</body>
+</html>

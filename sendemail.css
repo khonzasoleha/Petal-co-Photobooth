@@ -1,0 +1,205 @@
+/* ========================================================
+   UNIFIED & CLEAN CSS - ANTI GEPENG & ANTI OVERSIZE METHOD
+   ======================================================== */
+
+/* 1. GLOBAL RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at center, #ee7f8e 0%, #edd3c4 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* 2. NAVBAR NAVIGATION */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 60px;
+    height: 80px;
+    background: transparent;
+    z-index: 100;
+}
+
+.brand {
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    color: #1a1a1a;
+    text-transform: uppercase;
+}
+
+.main-nav a {
+    text-decoration: none;
+    color: #333;
+    margin-left: 30px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: 0.3s;
+}
+
+.main-nav a.active {
+    border-bottom: 2px solid #1a1a1a;
+    font-weight: 900;
+}
+
+/* 3. MAIN CONTAINER HOUSING */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 60px;
+    padding: 40px 50px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    height: auto;
+    min-height: calc(100vh - 80px);
+}
+
+/* 4. SISI KIRI - FORM INPUT */
+.left {
+    flex: 1;
+    max-width: 450px;
+    min-width: 300px;
+}
+
+.judul {
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 0.85;
+    margin-bottom: 40px;
+    color: #1a1a1a;
+    letter-spacing: -2px;
+    position: relative;
+}
+
+.judul::after {
+    content: "";
+    width: 100px;
+    height: 5px;
+    background: #1a1a1a;
+    position: absolute;
+    bottom: -15px;
+    left: 0;
+}
+
+.form-group {
+    margin-top: 30px;
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.6);
+    font-size: 1rem;
+    backdrop-filter: blur(5px);
+}
+
+/* 5. SISI KANAN - PREVIEW BOX AREA */
+.right {
+    flex: 1;
+    max-width: 450px;
+    min-width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Wadah Penjaga Preview (Membatasi Tinggi) */
+.collage-layer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    margin: 0 auto;
+}
+
+.collage-layer img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 500px !important;
+    object-fit: contain !important;
+    display: block;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    background-color: #fff;
+    padding: 8px;
+}
+
+/* 6. LABELS & INTERACTIVE BUTTONS */
+.label-preview {
+    font-size: 1.2rem;
+    font-weight: 900;
+    margin: 20px 0 10px 0;
+    letter-spacing: 5px;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.btn-primary {
+    background-color: #765665;
+    color: white;
+    border: none;
+    padding: 18px;
+    border-radius: 12px;
+    font-weight: 900;
+    width: 100%;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(118, 86, 101, 0.3);
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: #5d424f;
+    transform: translateY(-2px);
+}
+
+.btn-gallery {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #1a1a1a;
+    border: 2px solid #1a1a1a;
+    padding: 14px;
+    width: 100%;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    margin-top: 5px;
+}
+
+.btn-gallery:hover {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}

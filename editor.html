@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal Co.</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="stylesheet" href="main.css">
+    <script src="https://cdn.jsdelivr.net/gh/jnordberg/gif.js@0.2.0/dist/gif.js"></script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at center, #ee7f8e 0%, #edd3c4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto !important;
+        }
+
+        .blur-bg-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(255, 77, 109, 0.35) 0%, rgba(243, 229, 216, 0) 70%);
+            filter: blur(60px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .editor-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 40px auto;
+            gap: 30px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .workspace-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .frame-wrapper-box {
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+            border-radius: 12px;
+            background-color: #fff;
+            transition: width 0.3s ease, height 0.3s ease; 
+            overflow: hidden;
+        }
+
+        .box-layout-3foto { width: 250px; height: 750px; }
+        .box-layout-4foto { width: 440px; height: 640px; }
+        .box-layout-6foto { width: 440px; height: 660px; }
+
+        .frame-overlay-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10; 
+            pointer-events: none; 
+        }
+
+        .frame-container {
+            position: absolute;
+            display: grid;
+            z-index: 1; 
+        }
+
+        .layout-3foto {
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        .layout-4foto {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .layout-6foto {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        .photo-slot {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            position: relative;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .layout-3foto .photo-slot { transform: scale(1.05); z-index: 2; }
+
+        /* Memastikan gambar di editor masuk penuh tanpa gepeng & tanpa terpotong */
+        .photo-slot img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important; 
+            object-position: center !important;
+            display: block !important;
+        }
+
+        .sticker-wrapper {
+            position: absolute;
+            cursor: move;
+            z-index: 15;
+            user-select: none;
+            touch-action: none;
+            display: inline-block;
+        }
+        
+        .sticker-wrapper img {
+            width: 65px;
+            height: auto;
+            pointer-events: none;
+            display: block;
+        }
+
+        .control-side {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid rgba(255,255,255,0.6);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .control-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #333;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .filter-group { margin-bottom: 15px; }
+        .filter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .filter-header label { font-size: 13px; font-weight: bold; color: #444; }
+        .filter-number-input {
+            width: 50px; padding: 4px; border: 1px solid #ddd; border-radius: 6px;
+            text-align: center; font-size: 12px; font-weight: bold; color: #ff4d6d; background: #fff;
+        }
+        .filter-group input[type="range"] { width: 100%; accent-color: #ff4d6d; cursor: pointer; }
+
+        .sticker-tray {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: rgba(0,0,0,0.03);
+            padding: 10px;
+            border-radius: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .sticker-opt-btn {
+            background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 5px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .sticker-opt-btn:hover { border-color: #ff4d6d; transform: scale(1.05); }
+        .sticker-opt-btn img { width: 100%; height: 40px; object-fit: contain; }
+
+        .frame-side {
+            width: 220px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border: 1px solid rgba(255,255,255,0.6);
+            max-height: 85vh;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+            background: rgba(0,0,0,0.04);
+            padding: 3px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 6px 2px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #555;
+            text-align: center;
+        }
+
+        .tab-btn:hover { background: rgba(255,255,255,0.4); }
+
+        .tab-btn.active {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 2px 6px rgba(255, 77, 109, 0.2);
+        }
+
+        .frame-tray-vertical {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 2px;
+            align-content: start;
+        }
+
+        .frame-opt-btn {
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 110px;
+        }
+        .frame-opt-btn:hover {
+            border-color: #ff4d6d;
+            transform: translateY(-2px);
+        }
+        .frame-opt-btn.active-frame {
+            border-color: #ff4d6d;
+            box-shadow: 0 4px 12px rgba(255, 77, 109, 0.2);
+            background-color: rgba(255, 77, 109, 0.03);
+        }
+        .frame-opt-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .btn-save {
+            width: 100%; padding: 14px; border: none; border-radius: 30px; font-weight: bold; cursor: pointer;
+            font-size: 14px; background: #ff4d6d; color: white; box-shadow: 0 6px 20px rgba(255,77,109,0.3); transition: 0.3s;
+        }
+        .btn-save:hover { background: #e63958; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="brand" style="font-weight: 900;">PHOTOBOOTH</div>
+    <nav class="main-nav">
+        <a href="index.html">HOME</a>
+        <a href="template.html">TEMPLATE</a>
+        <a href="camera.html">CAPTURE</a>
+        <a href="editor.html" class="active">EDITOR</a>
+        <a href="gallery.html">GALLERY</a>
+    </nav>
+</header>
+<div class="blur-bg-effect"></div>
+
+<div class="layout-wrapper">
+    <main class="editor-container">
+        
+        <section class="workspace-side">
+            <div id="capture-area" class="frame-wrapper-box">
+                <img id="frame-overlay" class="frame-overlay-img" crossorigin="anonymous" src="" alt="Frame Overlay" onerror="loadFallbackFrame(this)">
+                <div id="frame-canvas" class="frame-container"></div>
+            </div>
+        </section>
+
+        <section class="control-side">
+            
+            <div class="control-section">
+                <h3><span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 5px;">tune</span> ADJUSTMENT</h3>
+                <div class="filter-group">
+                    <div class="filter-header">
+                        <label>Brightness</label>
+                        <input type="number" id="input-brightness" class="filter-number-input" min="50" max="150" value="100">
+                    </div>
+                    <input type="range" id="slider-brightness" min="50" max="150" value="100">
+                </div>
+                <div class="filter-group">
+                    <div class="filter-header">
+                        <label>Contrast</label>
+                        <input type="number" id="input-contrast" class="filter-number-input" min="50" max="150" value="100">
+                    </div>
+                    <input type="range" id="slider-contrast" min="50" max="150" value="100">
+                </div>
+                <div class="filter-group">
+                    <div class="filter-header">
+                        <label>Saturation</label>
+                        <input type="number" id="input-saturate" class="filter-number-input" min="0" max="200" value="100">
+                    </div>
+                    <input type="range" id="slider-saturate" min="0" max="200" value="100">
+                </div>
+            </div> 
+
+            <div class="control-section">
+                <h3><span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 5px;">auto_awesome</span> ADD STICKERS</h3>
+                <p style="font-size: 14px; margin:-5px 0 10px 0; color:#777;">Tip: Scroll mouse di atas stiker untuk resize. Double click untuk hapus.</p>
+                <div class="sticker-tray">
+                    <button class="sticker-opt-btn" onclick="tambahSticker('assets/teddy.png')">
+                        <img src="assets/teddy.png" crossorigin="anonymous" onerror="this.src='https://cdn-icons-png.flaticon.com/512/742/742751.png'" alt="Teddy">
+                    </button>
+                    <button class="sticker-opt-btn" onclick="tambahSticker('assets/cat_love.png')">
+                        <img src="assets/cat_love.png" crossorigin="anonymous" onerror="this.src='https://cdn-icons-png.flaticon.com/512/742/742752.png'" alt="Cat Love">
+                    </button>
+                    <button class="sticker-opt-btn" onclick="tambahSticker('assets/heart_lolipop.png')">
+                        <img src="assets/heart_lolipop.png" crossorigin="anonymous" onerror="this.src='https://cdn-icons-png.flaticon.com/512/742/742817.png'" alt="Heart Lolipop">
+                    </button>
+                    <button class="sticker-opt-btn" onclick="tambahSticker('assets/red_ribbon.png')">
+                        <img src="assets/red_ribbon.png" crossorigin="anonymous" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1023/1023656.png'" alt="Red Ribbon">
+                    </button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>YOUR PHOTOS</h3>
+                <p style="font-size:13px;color:#777;margin-top:-8px;">Drag foto ke frame. <b>Double-click foto di frame untuk hapus.</b></p>
+                <div id="photo-drag-tray" class="sticker-tray"></div>
+            </div>
+        </section>
+
+        <section class="frame-side">
+            <div class="control-section" style="display: flex; flex-direction: column; height: 100%; margin-bottom: 0;">
+                <h3>
+                    <span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 8px; font-size: 20px;">
+                        photo_library
+                    </span>
+                    FRAMES
+                </h3>
+
+                <div class="category-tabs">
+                    <button class="tab-btn active" id="tab-all" onclick="filterFrames('all')">ALL</button>
+                    <button class="tab-btn" id="tab-3foto" onclick="filterFrames('3foto')">3</button>
+                    <button class="tab-btn" id="tab-4foto" onclick="filterFrames('4foto')">4</button>
+                    <button class="tab-btn" id="tab-6foto" onclick="filterFrames('6foto')">6</button>
+                </div>
+
+                <div id="frame-selection-tray" class="frame-tray-vertical"></div>
+            </div>
+
+            <div style="margin-top: auto;">
+                <button class="btn-save" onclick="simpanDanLanjut()">CONTINUE</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- FIREBASE SDK MODULAR INTEGRATION -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getStorage } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCC3LJfxp-0lrpSRQv9IkheMSF_QM8GUt8",
+    authDomain: "petalco-4fc0f.firebaseapp.com",
+    projectId: "petalco-4fc0f",
+    storageBucket: "petalco-4fc0f.firebasestorage.app",
+    messagingSenderId: "815405636478",
+    appId: "1:815405636478:web:871f94fcfe61fab8dcf12f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  // Ekspos ke global window agar bisa dipanggil oleh fungsi reguler di bawah
+  window.firebaseDB = db;
+  window.fetchFirebaseFrames = async function() {
+      try {
+          const querySnapshot = await getDocs(collection(db, "frames"));
+          let dynamicFrames = [];
+          querySnapshot.forEach((doc) => {
+              dynamicFrames.push({ id: doc.id, ...doc.data() });
+          });
+          return dynamicFrames;
+      } catch (e) {
+          console.warn("Menggunakan frame lokal default (Firebase belum diisi/offline):", e);
+          return [];
+      }
+  };
+</script>
+
+<script>
+let currentBrightness = 100;
+let currentContrast = 100;
+let currentSaturate = 100;
+let currentSepia = 0;
+
+let maxPhotos = parseInt(localStorage.getItem('maxPhotos')) || 3;
+let currentCategory = 'all';
+
+let currentFrame = '3foto_a.png';
+if (maxPhotos === 4) currentFrame = '4foto_a.png';
+if (maxPhotos === 6) currentFrame = '4foto_d.png';
+
+let allCapturedPhotos = [];
+let placedPhotos = {};
+
+// DATA MAPPING META FRAME LOKAL + DINAMIS DARI FIREBASE
+let frameMetadata = {
+    '3foto_a.png': { slots: 3, type: '3foto', label: 'Frame 3A', url: 'assets/3foto_a.png' },
+    '3foto_b.png': { slots: 3, type: '3foto', label: 'Frame 3B', url: 'assets/3foto_b.png' },
+    '3foto_c.png': { slots: 3, type: '3foto', label: 'Frame 3C', url: 'assets/3foto_c.png' },
+    '4foto_a.png': { slots: 4, type: '4foto', label: 'Frame 4A', url: 'assets/4foto_a.png' },
+    '4foto_b.png': { slots: 4, type: '4foto', label: 'Frame 4B', url: 'assets/4foto_b.png' },
+    '4foto_c.png': { slots: 4, type: '4foto', label: 'Frame 4C', url: 'assets/4foto_c.png' },
+    '4foto_d.png': { slots: 6, type: '6foto', label: 'Frame 6A', url: 'assets/4foto_d.png' },
+    '4foto_e.png': { slots: 6, type: '6foto', label: 'Frame 6B', url: 'assets/4foto_e.png' }
+};
+
+const frameCoordinates = {
+    '3foto_a.png': { top: '35px', left: '24px', width: '202px', height: '620px', columnGap: '0px', rowGap: '0px' },
+    '3foto_b.png': { top: '55px', left: '24px', width: '202px', height: '625px', columnGap: '0px', rowGap: '0px' },
+    '3foto_c.png': { top: '35px', left: '24px', width: '202px', height: '620px', columnGap: '0px', rowGap: '0px' },
+
+    '4foto_a.png': { top: '45px', left: '42px', width: '356px', height: '524px', columnGap: '28px', rowGap: '25px' },
+    '4foto_b.png': { top: '20px', left: '19px', width: '404px', height: '545px', columnGap: '28px', rowGap: '16px' },
+    '4foto_c.png': { top: '19px', left: '22px', width: '403px', height: '539px', columnGap: '26px', rowGap: '11px' }
+};
+
+const slotCoordinates = {
+    '4foto_d.png': [
+        { top: '46px',  left: '29px',  width: '176px', height: '176px' },
+        { top: '54px',  left: '223px', width: '192px', height: '159px' },
+        { top: '267px', left: '36px',  width: '161px', height: '161px' },
+        { top: '259px', left: '222px', width: '197px', height: '169px' },
+        { top: '473px', left: '36px',  width: '173px', height: '167px' },
+        { top: '473px', left: '233px', width: '176px', height: '167px' }
+    ],
+    '4foto_e.png': [
+        { top: '46px',  left: '29px',  width: '176px', height: '176px' },
+        { top: '53px',  left: '247px', width: '161px', height: '161px' },
+        { top: '252px', left: '29px',  width: '176px', height: '176px' },
+        { top: '267px', left: '247px', width: '161px', height: '161px' },
+        { top: '458px', left: '29px',  width: '176px', height: '176px' },
+        { top: '466px', left: '247px', width: '161px', height: '161px' }
+    ]
+};
+
+document.addEventListener("DOMContentLoaded", async () => {
+    allCapturedPhotos = JSON.parse(localStorage.getItem('photoPreview')) || [];
+    if (allCapturedPhotos.length === 0) {
+        alert("Fotonya kosong, yuk foto dulu!");
+        window.location.href = "camera.html";
+        return;
+    }
+
+    // Cek dan muat frame dinamis dari Firebase jika tersedia
+    if (window.fetchFirebaseFrames) {
+        const fbFrames = await window.fetchFirebaseFrames();
+        fbFrames.forEach(item => {
+            if (item.imageUrl) {
+                const slotNum = parseInt(item.slots) || 4;
+                const typeStr = slotNum === 3 ? '3foto' : (slotNum === 6 ? '6foto' : '4foto');
+                frameMetadata[item.id] = {
+                    slots: slotNum,
+                    type: typeStr,
+                    label: item.name || 'Firebase Frame',
+                    url: item.imageUrl
+                };
+            }
+        });
+    }
+
+    renderEditorWorkspace();
+    renderPhotoDragTray();
+    generateDynamicFrameOptions();
+    setupSyncControls();
+});
+
+function loadFallbackFrame(imgElement) {
+    const meta = frameMetadata[currentFrame] || { label: 'Frame' };
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="none" stroke="%23ff4d6d" stroke-width="8" rx="12"/><text x="50%" y="25" fill="%23ff4d6d" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">${meta.label}</text></svg>`;
+    imgElement.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function loadFallbackTray(imgElement, keyFrame) {
+    const meta = frameMetadata[keyFrame] || { label: 'Frame' };
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="140"><rect width="100%" height="100%" fill="%23fff" stroke="%23ddd" stroke-width="4" rx="8"/><text x="50%" y="70" fill="%23ff4d6d" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">${meta.label}</text></svg>`;
+    imgElement.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function applyFrameStyle(namaFile) {
+    const canvasEl = document.getElementById('frame-canvas');
+    if (!canvasEl) return;
+
+    if (slotCoordinates[namaFile]) {
+        canvasEl.style.top = '0px';
+        canvasEl.style.left = '0px';
+        canvasEl.style.width = '100%';
+        canvasEl.style.height = '100%';
+        canvasEl.style.columnGap = '0px';
+        canvasEl.style.rowGap = '0px';
+        canvasEl.style.display = 'block';
+        return;
+    }
+
+    canvasEl.style.display = 'grid';
+    const metadata = frameMetadata[namaFile] || { slots: 3, type: '3foto' };
+    const coords = frameCoordinates[namaFile] || (metadata.type === '3foto' ? frameCoordinates['3foto_a.png'] : frameCoordinates['4foto_a.png']);
+
+    canvasEl.style.top = coords.top;
+    canvasEl.style.left = coords.left;
+    canvasEl.style.width = coords.width;
+    canvasEl.style.height = coords.height;
+    canvasEl.style.columnGap = coords.columnGap || '0px';
+    canvasEl.style.rowGap = coords.rowGap || '0px';
+}
+
+function renderEditorWorkspace() {
+    const captureArea = document.getElementById('capture-area');
+    const frameOverlay = document.getElementById('frame-overlay');
+    const canvasEl = document.getElementById('frame-canvas');
+
+    const meta = frameMetadata[currentFrame] || { slots: 3, type: '3foto', url: `assets/${currentFrame}` };
+    frameOverlay.src = meta.url || `assets/${currentFrame}`;
+    
+    captureArea.className = "frame-wrapper-box";
+    canvasEl.className = "frame-container";
+
+    let slotCount = meta.slots;
+    let layoutType = meta.type;
+
+    if (layoutType === '6foto') {
+        captureArea.classList.add('box-layout-6foto');
+        canvasEl.classList.add('layout-6foto');
+    } else if (layoutType === '4foto') {
+        captureArea.classList.add('box-layout-4foto');
+        canvasEl.classList.add('layout-4foto');
+    } else {
+        captureArea.classList.add('box-layout-3foto');
+        canvasEl.classList.add('layout-3foto');
+    }
+
+    applyFrameStyle(currentFrame);
+    canvasEl.innerHTML = "";
+
+    for (let i = 0; i < slotCount; i++) {
+        const slot = document.createElement('div');
+        slot.className = `photo-slot slot-${i + 1}`;
+
+        if (slotCoordinates[currentFrame] && slotCoordinates[currentFrame][i]) {
+            const sc = slotCoordinates[currentFrame][i];
+            slot.style.position = 'absolute';
+            slot.style.top = sc.top;
+            slot.style.left = sc.left;
+            slot.style.width = sc.width;
+            slot.style.height = sc.height;
+        }
+
+        slot.addEventListener('dblclick', () => {
+            delete placedPhotos[i];
+            renderEditorWorkspace();
+        });
+
+        slot.addEventListener('dragover', (e) => e.preventDefault());
+
+        slot.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const externalPhoto = e.dataTransfer.getData('photo');
+            const sourceIndex = e.dataTransfer.getData('sourceSlotIndex');
+
+            if (sourceIndex !== "") {
+                let srcIdx = parseInt(sourceIndex);
+                let tempPhoto = placedPhotos[srcIdx];
+
+                placedPhotos[srcIdx] = placedPhotos[i];
+                placedPhotos[i] = tempPhoto;
+
+                if (!placedPhotos[srcIdx]) delete placedPhotos[srcIdx];
+                if (!placedPhotos[i]) delete placedPhotos[i];
+
+                renderEditorWorkspace();
+            } else if (externalPhoto) {
+                placedPhotos[i] = externalPhoto;
+                renderEditorWorkspace();
+            }
+        });
+
+        if (placedPhotos[i]) {
+            const img = document.createElement('img');
+            img.src = placedPhotos[i];
+            img.draggable = true;
+            img.style.filter = `brightness(${currentBrightness}%) contrast(${currentContrast}%) saturate(${currentSaturate}%) sepia(${currentSepia}%)`;
+
+            img.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('sourceSlotIndex', i);
+            });
+
+            slot.appendChild(img);
+        } else {
+            slot.innerHTML = '<span style="color:#666; font-size:11px;">DROP PHOTO</span>';
+        }
+
+        canvasEl.appendChild(slot);
+    }
+}
+
+function generateDynamicFrameOptions() {
+    const frameTray = document.getElementById('frame-selection-tray');
+    if (!frameTray) return;
+    frameTray.innerHTML = '';
+
+    Object.keys(frameMetadata).forEach((keyFrame) => {
+        const meta = frameMetadata[keyFrame];
+
+        if (currentCategory !== 'all' && meta.type !== currentCategory) {
+            return;
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'frame-opt-btn';
+        if (currentFrame === keyFrame) {
+            btn.classList.add('active-frame');
+        }
+
+        const imgSrc = meta.url || `assets/${keyFrame}`;
+        btn.innerHTML = `<img src="${imgSrc}" crossorigin="anonymous" alt="${meta.label}" onerror="loadFallbackTray(this, '${keyFrame}')">`;
+
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.frame-opt-btn').forEach(b => b.classList.remove('active-frame'));
+            btn.classList.add('active-frame');
+
+            currentFrame = keyFrame;
+            renderEditorWorkspace();
+        });
+
+        frameTray.appendChild(btn);
+    });
+}
+
+function filterFrames(kategori) {
+    currentCategory = kategori;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${kategori}`).classList.add('active');
+    generateDynamicFrameOptions();
+}
+
+function renderPhotoDragTray(){
+    const tray = document.getElementById('photo-drag-tray');
+    if(!tray) return;
+    tray.innerHTML = '';
+    allCapturedPhotos.forEach((photo)=>{
+        const img = document.createElement('img');
+        img.src = photo;
+        img.style.width='55px'; img.style.height='55px'; img.style.objectFit='cover'; img.style.borderRadius='8px';
+        img.draggable = true; img.style.cursor='grab';
+        img.addEventListener('dragstart',(e)=> e.dataTransfer.setData('photo', photo));
+        tray.appendChild(img);
+    });
+}
+
+function setupSyncControls() {
+    const bindings = [
+        { slider: 'slider-brightness', input: 'input-brightness', key: 'brightness', min: 50, max: 150 },
+        { slider: 'slider-contrast', input: 'input-contrast', key: 'contrast', min: 50, max: 150 },
+        { slider: 'slider-saturate', input: 'input-saturate', key: 'saturate', min: 0, max: 200 }
+    ];
+    bindings.forEach(b => {
+        const sEl = document.getElementById(b.slider);
+        const iEl = document.getElementById(b.input);
+        sEl.addEventListener('input', (e) => { setFilterValue(b.key, e.target.value); iEl.value = e.target.value; updateAppliedFilters(); });
+        iEl.addEventListener('input', (e) => {
+            let val = parseInt(e.target.value) || 0;
+            if (val < b.min) val = b.min; if (val > b.max) val = b.max;
+            setFilterValue(b.key, val); sEl.value = val; updateAppliedFilters();
+        });
+    });
+}
+
+function setFilterValue(key, value) {
+    if (key === 'brightness') currentBrightness = value;
+    if (key === 'contrast') currentContrast = value;
+    if (key === 'saturate') currentSaturate = value;
+}
+
+function updateAppliedFilters() {
+    document.querySelectorAll('.photo-slot img').forEach(img => {
+        img.style.filter = `brightness(${currentBrightness}%) contrast(${currentContrast}%) saturate(${currentSaturate}%) sepia(${currentSepia}%)`;
+    });
+}
+
+function tambahSticker(srcPath) {
+    const captureArea = document.getElementById('capture-area');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'sticker-wrapper';
+    wrapper.style.left = '50px'; wrapper.style.top = '150px';
+    const img = document.createElement('img');
+    img.src = srcPath;
+    img.crossOrigin = "anonymous";
+    img.onerror = function() { this.src = 'https://cdn-icons-png.flaticon.com/512/742/742751.png'; };
+    wrapper.appendChild(img);
+    captureArea.appendChild(wrapper);
+
+    let isDragging = false, startX, startY;
+    const startDrag = (e) => { isDragging = true; startX = (e.touches ? e.touches[0].clientX : e.clientX) - wrapper.offsetLeft; startY = (e.touches ? e.touches[0].clientY : e.clientY) - wrapper.offsetTop; e.preventDefault(); };
+    const doDrag = (e) => {
+        if (!isDragging) return;
+        let newX = (e.touches ? e.touches[0].clientX : e.clientX) - startX;
+        let newY = (e.touches ? e.touches[0].clientY : e.clientY) - startY;
+        wrapper.style.left = `${newX}px`; wrapper.style.top = `${newY}px`;
+    };
+    const stopDrag = () => { isDragging = false; };
+    wrapper.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', doDrag);
+    document.addEventListener('mouseup', stopDrag);
+    wrapper.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('touchmove', doDrag, { passive: false });
+    document.addEventListener('touchend', stopDrag);
+    wrapper.addEventListener('wheel', (e) => { e.preventDefault(); img.style.width = `${img.clientWidth + (e.deltaY < 0 ? 5 : -5)}px`; });
+    wrapper.addEventListener('dblclick', () => wrapper.remove());
+}
+
+// Helper untuk memuat gambar ke dalam Canvas dengan aman
+function loadImageForCanvas(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+}
+
+// FUNGSI MERENDER HASIL AKHIR SECARA PRESISI TANPA GEPENG (NATIVE HTML5 CANVAS)
+async function renderHighResComposite() {
+    const captureArea = document.getElementById('capture-area');
+    const areaRect = captureArea.getBoundingClientRect();
+    const scaleFactor = 2; // Resolusi 2x lipat agar tajam saat dicetak/dikirim email
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = areaRect.width * scaleFactor;
+    outCanvas.height = areaRect.height * scaleFactor;
+    const ctx = outCanvas.getContext('2d');
+
+    // Background putih dasar
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+    // 1. Gambar setiap foto yang ada di dalam slot menggunakan metode FIT CONTAIN (Anti-Gepeng & Anti-Potong)
+    const slots = captureArea.querySelectorAll('.photo-slot');
+    for (const slot of slots) {
+        const imgEl = slot.querySelector('img');
+        if (!imgEl) continue;
+
+        const loadedImg = await loadImageForCanvas(imgEl.src);
+        if (!loadedImg) continue;
+
+        const slotRect = slot.getBoundingClientRect();
+        const sx = (slotRect.left - areaRect.left) * scaleFactor;
+        const sy = (slotRect.top - areaRect.top) * scaleFactor;
+        const sw = slotRect.width * scaleFactor;
+        const sh = slotRect.height * scaleFactor;
+
+        // Kalkulasi rasio proporsional murni (Fit Contain)
+        const imgRatio = loadedImg.width / loadedImg.height;
+        const slotRatio = sw / sh;
+
+        let drawW, drawH, drawX, drawY;
+        if (imgRatio > slotRatio) {
+            drawW = sw;
+            drawH = sw / imgRatio;
+            drawX = sx;
+            drawY = sy + (sh - drawH) / 2;
+        } else {
+            drawH = sh;
+            drawW = sh * imgRatio;
+            drawX = sx + (sw - drawW) / 2;
+            drawY = sy;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, sw, sh);
+        ctx.clip();
+        ctx.filter = `brightness(${currentBrightness}%) contrast(${currentContrast}%) saturate(${currentSaturate}%) sepia(${currentSepia}%)`;
+        ctx.drawImage(loadedImg, drawX, drawY, drawW, drawH);
+        ctx.restore();
+    }
+
+    // 2. Gambar Overlay Bingkai (Frame) di atas foto
+    const frameOverlayEl = document.getElementById('frame-overlay');
+    if (frameOverlayEl && frameOverlayEl.src) {
+        const loadedFrame = await loadImageForCanvas(frameOverlayEl.src);
+        if (loadedFrame) {
+            ctx.drawImage(loadedFrame, 0, 0, outCanvas.width, outCanvas.height);
+        }
+    }
+
+    // 3. Gambar Stiker sesuai posisi dan ukuran yang diatur pengguna
+    const stickers = captureArea.querySelectorAll('.sticker-wrapper img');
+    for (const stImg of stickers) {
+        const loadedSticker = await loadImageForCanvas(stImg.src);
+        if (!loadedSticker) continue;
+
+        const stRect = stImg.getBoundingClientRect();
+        const stX = (stRect.left - areaRect.left) * scaleFactor;
+        const stY = (stRect.top - areaRect.top) * scaleFactor;
+        const stW = stRect.width * scaleFactor;
+        const stH = stRect.height * scaleFactor;
+
+        ctx.drawImage(loadedSticker, stX, stY, stW, stH);
+    }
+
+    return outCanvas;
+}
+
+async function simpanDanLanjut() {
+    const btn = document.querySelector('.btn-save');
+    const photoData = localStorage.getItem('photoPreview');
+    
+    if (!photoData) {
+        alert("Error: Tidak ada foto yang ditemukan! Silakan ambil foto dulu.");
+        return;
+    }
+
+    btn.innerText = "PROCESSING..."; 
+    btn.disabled = true;
+
+    try {
+        // Render kanvas gabungan secara langsung dengan proporsi 100% akurat
+        const finalCanvas = await renderHighResComposite();
+        const finalFrameData = finalCanvas.toDataURL("image/jpeg", 0.85);
+        
+        // Simpan ke kedua key agar terbaca baik di sendemail.html maupun gallery.html
+        try {
+            localStorage.setItem('mergedImage', finalFrameData);
+            localStorage.setItem('finalFrame', finalFrameData);
+        } catch (storageErr) {
+            console.warn("Storage penuh, mengompresi ulang gambar...");
+            const compressedData = finalCanvas.toDataURL("image/jpeg", 0.5);
+            localStorage.setItem('mergedImage', compressedData);
+            localStorage.setItem('finalFrame', compressedData);
+        }
+
+        // Simpan ke riwayat galeri
+        try {
+            let currentHistory = JSON.parse(localStorage.getItem("photoboothHistory")) || [];
+            currentHistory.push(finalFrameData);
+            if (currentHistory.length > 6) {
+                currentHistory.shift();
+            }
+            localStorage.setItem("photoboothHistory", JSON.stringify(currentHistory));
+        } catch (historyErr) {
+            console.error("Gagal masuk galeri:", historyErr);
+        }
+
+        // Proses pembuatan GIF
+        const allPhotos = JSON.parse(photoData);
+        const loadedImages = await Promise.all(allPhotos.map(src => loadImageForCanvas(src)));
+        const validImages = loadedImages.filter(Boolean);
+
+        if (validImages.length === 0) {
+            localStorage.removeItem('finalGif');
+            window.location.href = "sendemail.html";
+            return;
+        }
+
+        const gif = new GIF({ 
+            workers: 2,
+            workerScript: 'gif.worker.js',
+            quality: 20,
+            width: 300, 
+            height: 300,
+            repeat: 0
+        });
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 300;
+        tempCanvas.height = 300;
+        const ctx = tempCanvas.getContext('2d');
+
+        for (const img of validImages) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 300, 300);
+
+            // Fit contain di dalam GIF agar GIF juga tidak gepeng
+            const ratio = img.width / img.height;
+            let gw = 300, gh = 300, gx = 0, gy = 0;
+            if (ratio > 1) {
+                gh = 300 / ratio;
+                gy = (300 - gh) / 2;
+            } else {
+                gw = 300 * ratio;
+                gx = (300 - gw) / 2;
+            }
+            ctx.drawImage(img, gx, gy, gw, gh);
+            gif.addFrame(ctx, { copy: true, delay: 500 });
+        }
+
+        gif.on('finished', function(blob) {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                try {
+                    localStorage.setItem('gifPhoto', reader.result);
+                    localStorage.setItem('finalGif', reader.result);
+                } catch (e) {
+                    console.warn("GIF terlalu besar untuk localStorage:", e);
+                }
+                window.location.href = "sendemail.html";
+            };
+            reader.readAsDataURL(blob);
+        });
+
+        gif.render();
+
+    } catch (err) {
+        console.error("Terjadi kesalahan saat memproses gambar:", err);
+        alert("Gagal memproses gambar: " + err.message);
+        btn.innerText = "CONTINUE";
+        btn.disabled = false;
+    }
+}
+</script>
+</body>
+</html>
